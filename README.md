@@ -5,7 +5,7 @@ KİBU, Kıbrıs'taki iş arayanlarla işverenleri **tek bir platformda** buluşt
 
 > **Ders:** AII020 — System Analysis & Design, Near East University
 > **Ekip:** Harun Atansay (Proje Lideri & Sistem Analisti) · Mehmet Mayda (Backend & Veritabanı) ·
-> Kerem Cem Ekizoğlu (Frontend & UI/UX) · Berkan (Frontend & JavaScript)
+> Kerem Cem Ekizoğlu (Frontend & UI/UX) · Nevzat Berkan Tüylüoğlu (Frontend & JavaScript)
 
 Bu klasör, `KIBU_Demo.html` prototipinin tasarımını koruyarak gerçek bir **Flask + SQLite** backend'e taşınmış MVP sürümüdür.
 Prototipteki localStorage simülasyonu ve "Aday / İşveren" rol değiştirme düğmesi kaldırıldı; yerine gerçek hesaplar, şifre hash'leme ve oturum yönetimi geldi.
