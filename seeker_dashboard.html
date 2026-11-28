@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Ana sayfa{% endblock %}
+{% block content %}
+<div class="eyebrow">ADAY PANELİ</div>
+<div class="section-head" style="margin-top:5px">
+  <div><h1 class="page-title">Merhaba, {{ current_user_name }} 👋</h1><p class="subtitle">Başvurularını, mülakatlarını ve mesajlarını buradan takip et.</p></div>
+  <a class="btn" href="{{ url_for('main.jobs') }}">{{ ui.icon("search", 16) }} İş ara</a>
+</div>
+
+<div class="stats">
+  <a class="stat" href="{{ url_for('applications.list_applications') }}"><div class="stat-icon">{{ ui.icon("clipboard", 23) }}</div><div><b>{{ stats.applications }}</b><span>Başvurun</span></div></a>
+  <a class="stat" href="{{ url_for('applications.interviews') }}"><div class="stat-icon">{{ ui.icon("calendar", 23) }}</div><div><b>{{ stats.interviews }}</b><span>Yaklaşan mülakat</span></div></a>
+  <a class="stat" href="{{ url_for('messages.inbox') }}"><div class="stat-icon">{{ ui.icon("message", 23) }}</div><div><b>{{ stats.messages }}</b><span>Okunmamış mesaj</span></div></a>
+</div>
+
+{% if interviews %}
+<div class="section-head"><div><h2>Yaklaşan mülakatlar</h2></div><a class="linkbtn" href="{{ url_for('applications.interviews') }}">Tümü {{ ui.icon("arrow", 15) }}</a></div>
+{% with items=interviews %}{% include "_interview_list.html" %}{% endwith %}
+{% endif %}
+
+<div class="section-head"><div><h2>Son başvuruların</h2><p>En son güncellenenler en üstte.</p></div><a class="linkbtn" href="{{ url_for('applications.list_applications') }}">Tümü {{ ui.icon("arrow", 15) }}</a></div>
+{% for a in applications %}
+  <article class="app-row">
+    <div class="row-main">{{ ui.company_avatar(a.company_name) }}
+      <div><div class="rowtitle">{{ a.job_title }}</div><div class="rowmeta">{{ a.company_name }} · {{ a.created_at|date_short }}</div></div></div>
+    <div class="right-actions">{{ ui.status_pill(a.status) }}
+      <a class="btn secondary small" href="{{ url_for('applications.detail', application_id=a.id) }}">Detay {{ ui.icon("arrow", 14) }}</a></div>
+  </article>
+{% else %}
+  {{ ui.empty_state("📨", "Henüz başvurun yok", "Bir ilan seçerek başvuru gönderebilirsin. Durumunu buradan takip edeceksin.", url_for('main.jobs'), "İlanlara git") }}
+{% endfor %}
+
+{% if suggestions %}
+<div class="section-head"><div><h2>Senin için yeni ilanlar</h2><p>Henüz başvurmadığın son ilanlar.</p></div></div>
+<div class="cards">{% for job in suggestions %}{{ ui.job_card(job) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<a class="linkbtn back-link" href="{{ url_for('main.jobs') }}">{{ ui.icon("back", 15) }} İlanlara dön</a>
+
+<div class="detail-grid">
+  <article class="panel detail-main">
+    <div class="job-top">
+      <div style="display:flex;gap:14px;align-items:center">
+        {{ ui.company_avatar(job.company_name, "lg") }}
+        <div>
+          <span class="eyebrow">İLAN DETAYI</span>
+          <h1 class="page-title" style="margin-top:4px">{{ job.title }}</h1>
+          <div class="meta"><strong>{{ job.company_name }}</strong> · {{ job.location }} · {{ job.created_at|date_short }}</div>
+        </div>
+      </div>
+      {% if not job.is_active %}<span class="pill red">Yayında değil</span>{% endif %}
+    </div>
+    <div class="pills">
+      <span class="pill blue">{{ ui.icon("clock", 12) }} {{ job.employment_type|employment_label }}</span>
+      <span class="pill">{{ ui.icon("pin", 12) }} {{ job.location }}</span>
+      <span class="pill yellow">{{ job.salary or "Mülakatta" }}</span>
+      {% for tag in job.tags|tag_list %}<span class="pill">{{ tag }}</span>{% endfor %}
+    </div>
+    <h3>İş açıklaması</h3>
+    {# |e is automatic in Jinja: user text is HTML-escaped, so <script> cannot run. #}
+    <p class="prewrap">{{ job.description }}</p>
+    <h3>Şirket hakkında</h3>
+    {% if job.company_description %}<p class="prewrap muted">{{ job.company_description }}</p>{% endif %}
+    <a class="linkbtn" href="{{ url_for('main.company', employer_id=job.employer_id) }}">{{ job.company_name }} sayfası ve diğer ilanları {{ ui.icon("arrow", 14) }}</a>
+  </article>
+
+  <aside class="panel detail-side">
+    {% if is_owner %}
+      <h3>İlanınız</h3>
+      <p class="muted small-text">Bu ilana {{ application_count }} başvuru geldi.</p>
+      <div class="stack">
+        <a class="btn" href="{{ url_for('applications.list_applications', job=job.id) }}">{{ ui.icon("users", 16) }} Başvuruları gör</a>
+        <a class="btn secondary" href="{{ url_for('employer.edit_job', job_id=job.id) }}">{{ ui.icon("edit", 16) }} İlanı düzenle</a>
+      </div>
+    {% elif my_application %}
+      <h3>Başvurunuz</h3>
+      <p class="muted small-text">{{ my_application.created_at|dt }} tarihinde başvurdunuz.</p>
+      <p>{{ ui.status_pill(my_application.status) }}</p>
+      <a class="btn btn-block" href="{{ url_for('applications.detail', application_id=my_application.id) }}">Başvuruyu görüntüle {{ ui.icon("arrow", 15) }}</a>
+    {% elif current_user and current_user.role == 'seeker' %}
+      <h3>Bu ilan ilgini çekti mi?</h3>
+      <p class="muted small-text">Profil bilgilerin ve (varsa) CV'n işverenle paylaşılır.</p>
+      <button class="btn btn-block" type="button" data-modal-open="apply-modal">Bu ilana başvur {{ ui.icon("arrow", 16) }}</button>
+      <noscript>{# fallback when JavaScript is disabled: a plain form, no modal #}
+        <form method="post" action="{{ url_for('seeker.apply', job_id=job.id) }}" style="margin-top:10px">
+          {{ ui.csrf() }}
+          <textarea class="field" name="note" maxlength="1000" placeholder="Kısa not (isteğe bağlı)"></textarea>
+          <button class="btn btn-block" type="submit" style="margin-top:8px">Başvuruyu gönder</button>
+        </form>
+      </noscript>
+    {% elif current_user %}
+      <h3>İşveren hesabı</h3>
+      <p class="muted small-text">İşveren hesapları ilanlara başvuru yapamaz.</p>
+    {% else %}
+      <h3>Başvurmak için giriş yap</h3>
+      <p class="muted small-text">Bir iş arayan hesabıyla tek tıkla başvurabilirsin.</p>
+      <div class="stack">
+        <a class="btn" href="{{ url_for('auth.login', next=request.path) }}">Giriş yap</a>
+        <a class="btn secondary" href="{{ url_for('auth.register') }}">Ücretsiz kayıt ol</a>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+
+{% if current_user and current_user.role == 'seeker' and not my_application and not is_owner %}
+<div class="modal-overlay" id="apply-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="apply-title">
+    <div class="modal-head">
+      <div><span class="eyebrow">İŞ BAŞVURUSU</span><h2 id="apply-title">{{ job.title }}</h2><div class="meta" style="margin-top:7px">{{ job.company_name }} · {{ job.location }}</div></div>
+      <button class="close" type="button" data-modal-close aria-label="Kapat">×</button>
+    </div>
+    <form method="post" action="{{ url_for('seeker.apply', job_id=job.id) }}" data-validate novalidate>
+      {{ ui.csrf() }}
+      <div class="formgroup">
+        <label for="note">Kısa not (isteğe bağlı)</label>
+        <textarea class="field" id="note" name="note" maxlength="1000" placeholder="Bu pozisyona neden ilgi duyuyorsun?"></textarea>
+        <div class="hint">CV'ni <a href="{{ url_for('profile.edit') }}">profil sayfandan</a> yükleyebilirsin; işveren başvurunda görür.</div>
+      </div>
+      <div class="actions" style="margin-top:22px">
+        <button class="btn" type="submit">Başvuruyu gönder {{ ui.icon("arrow", 16) }}</button>
+        <button class="btn secondary" type="button" data-modal-close>Vazgeç</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

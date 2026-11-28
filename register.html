@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Kayıt ol{% endblock %}
+{% block content %}
+{% set role = form.get('role') or 'seeker' %}
+<div class="auth-wrap">
+  <div class="auth-card wide">
+    <div class="eyebrow">YENİ HESAP</div>
+    <h1 class="page-title">KİBU'ya katıl</h1>
+    <p class="subtitle">Hesap türünü seç; iş arayan veya işveren olarak devam et.</p>
+    {% if errors %}<div class="alert alert-error" role="alert">Lütfen işaretli alanları düzeltin.</div>{% endif %}
+
+    <form method="post" action="{{ url_for('auth.register') }}" data-validate novalidate>
+      {{ ui.csrf() }}
+      <fieldset class="role-picker">
+        <legend class="sr-only">Hesap türü</legend>
+        <label class="role-option">
+          <input type="radio" name="role" value="seeker" {{ 'checked' if role == 'seeker' }}>
+          <span><b>👤 İş arayan</b><small>İlanlara başvur, durumunu takip et</small></span>
+        </label>
+        <label class="role-option">
+          <input type="radio" name="role" value="employer" {{ 'checked' if role == 'employer' }}>
+          <span><b>🏢 İşveren</b><small>İlan yayınla, adayları yönet</small></span>
+        </label>
+      </fieldset>
+      {{ ui.field_error(errors, 'role') }}
+
+      <div class="formgrid">
+        <div class="formgroup full" data-role-field="seeker">
+          <label for="full_name">Ad soyad</label>
+          <input class="field{{ ui.invalid(errors, 'full_name') }}" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" maxlength="80" minlength="2" autocomplete="name" {{ 'required' if role == 'seeker' }}>
+          {{ ui.field_error(errors, 'full_name') }}
+        </div>
+        <div class="formgroup full" data-role-field="employer">
+          <label for="company_name">Şirket adı</label>
+          <input class="field{{ ui.invalid(errors, 'company_name') }}" id="company_name" name="company_name" value="{{ form.get('company_name', '') }}" maxlength="100" minlength="2" autocomplete="organization" {{ 'required' if role == 'employer' }}>
+          {{ ui.field_error(errors, 'company_name') }}
+        </div>
+        <div class="formgroup">
+          <label for="email">E-posta</label>
+          <input class="field{{ ui.invalid(errors, 'email') }}" id="email" name="email" type="email" value="{{ form.get('email', '') }}" maxlength="120" required autocomplete="email">
+          {{ ui.field_error(errors, 'email') }}
+        </div>
+        <div class="formgroup">
+          <label for="location">Şehir</label>
+          <select class="select{{ ui.invalid(errors, 'location') }}" id="location" name="location">{{ ui.location_options(form.get('location')) }}</select>
+          {{ ui.field_error(errors, 'location') }}
+        </div>
+        <div class="formgroup">
+          <label for="password">Şifre</label>
+          <input class="field{{ ui.invalid(errors, 'password') }}" id="password" name="password" type="password" minlength="8" required autocomplete="new-password" data-password>
+          <div class="hint">En az 8 karakter, harf ve rakam.</div>
+          {{ ui.field_error(errors, 'password') }}
+        </div>
+        <div class="formgroup">
+          <label for="password_confirm">Şifre (tekrar)</label>
+          <input class="field{{ ui.invalid(errors, 'password_confirm') }}" id="password_confirm" name="password_confirm" type="password" required autocomplete="new-password" data-match="password">
+          {{ ui.field_error(errors, 'password_confirm') }}
+        </div>
+      </div>
+      <button class="btn btn-block" type="submit" style="margin-top:22px">Hesap oluştur {{ ui.icon("arrow", 16) }}</button>
+    </form>
+    <p class="auth-switch">Zaten hesabın var mı? <a href="{{ url_for('auth.login') }}">Giriş yap</a></p>
+  </div>
+</div>
+{% endblock %}

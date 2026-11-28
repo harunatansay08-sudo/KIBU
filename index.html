@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Ana sayfa{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <div class="eyebrow">🌱 KARİYER YOLCULUĞUN BURADA BAŞLAR</div>
+    <h1>İş fırsatların<br><em>tek yerde.</em><br>İletişimin de.</h1>
+    <p>İlanları keşfet, tek tıkla başvur ve işverenlerle tek bir platform üzerinden konuş. Başvurunun hangi aşamada olduğunu takip et.</p>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('main.jobs') }}">İşleri keşfet {{ ui.icon("arrow", 16) }}</a>
+      {% if current_user %}
+        <a class="btn secondary" href="{{ url_for('main.dashboard') }}">Panelime git</a>
+      {% else %}
+        <a class="btn secondary" href="{{ url_for('auth.register', role='employer') }}">İşveren olarak katıl</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="app-preview">
+      <div class="preview-head"><div class="smallbox">🏨</div><div style="flex:1"><strong style="font-size:13px">Mavi Kıyı Otel</strong><div class="line" style="width:68%;margin-top:7px"></div></div><span class="badge">Aktif</span></div>
+      <div class="preview-title">Misafir İlişkileri Görevlisi</div>
+      <div class="line" style="width:100%;margin-bottom:7px"></div>
+      <div class="line" style="width:80%;margin-bottom:15px"></div>
+      <div style="display:flex;gap:5px"><span class="pill">Girne</span><span class="pill">Tam zamanlı</span></div>
+    </div>
+    <div class="floating"><span>{{ ui.icon("message", 15) }}</span> Başvurun hakkında mesaj var!</div>
+  </div>
+</section>
+
+<div class="section-head"><div><h2>Kısaca KİBU</h2><p>İş arama sürecinin tamamı aynı yerde.</p></div></div>
+<div class="stats">
+  <div class="stat"><div class="stat-icon">{{ ui.icon("briefcase", 23) }}</div><div><b>{{ counts.jobs }}</b><span>Aktif iş ilanı</span></div></div>
+  <div class="stat"><div class="stat-icon">{{ ui.icon("users", 23) }}</div><div><b>{{ counts.companies }}</b><span>İşe alım yapan şirket</span></div></div>
+  <div class="stat"><div class="stat-icon">{{ ui.icon("pin", 23) }}</div><div><b>{{ counts.cities }}</b><span>Şehir</span></div></div>
+</div>
+
+<div class="section-head">
+  <div><h2>Öne çıkan fırsatlar</h2><p>En yeni ilanlar.</p></div>
+  <a class="linkbtn" href="{{ url_for('main.jobs') }}">Tüm ilanları gör {{ ui.icon("arrow", 15) }}</a>
+</div>
+{% if featured %}
+  <div class="cards">{% for job in featured %}{{ ui.job_card(job, job.id in applied) }}{% endfor %}</div>
+{% else %}
+  {{ ui.empty_state("📭", "Henüz ilan yok", "İşverenler ilan yayınladığında burada görünecek.") }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Mesajlar{% endblock %}
+{% block content %}
+{% set is_seeker = current_user.role == 'seeker' %}
+<div class="eyebrow">KİBU MESAJLAR</div>
+<h1 class="page-title">İletişim merkezi</h1>
+<p class="subtitle">E-posta ve telefon trafiği yerine, başvurulara bağlı doğrudan mesajlaşma.</p>
+<div style="height:22px"></div>
+
+{% if not conversations %}
+  {{ ui.empty_state("💬", "Henüz bir görüşme yok",
+       "İlk iş başvurunu yap. Ardından işverenle bu sayfada yazışabileceksin." if is_seeker else "Henüz şirketinize gelen bir aday başvurusu bulunmuyor.",
+       url_for('main.jobs') if is_seeker else None, "İş ilanlarını keşfet") }}
+{% else %}
+<div class="messenger">
+  <div class="chat-list" aria-label="Görüşmeler">
+    <h3>Görüşmeler ({{ conversations|length }})</h3>
+    {% for c in conversations %}
+      {% set title = c.company_name if is_seeker else c.applicant_name %}
+      <a class="thread {{ 'selected' if selected and c.id == selected.id }}" href="{{ url_for('messages.inbox', app=c.id) }}">
+        <div class="avatar" style="background:{{ title|avatar_color }}">{{ title|initials }}</div>
+        <div class="thread-text">
+          <b>{{ title }}</b>
+          <span>{{ c.job_title }}</span>
+          <span class="thread-last">{{ (c.last_body or "Henüz mesaj yok")|truncate(34, True, "…") }}</span>
+        </div>
+        {% if c.unread %}<span class="numb">{{ c.unread }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="chat-main">
+    {% if selected %}
+    {% set other = selected.company_name if is_seeker else selected.applicant_name %}
+    <div class="chat-header">
+      <div class="avatar" style="background:{{ other|avatar_color }}">{{ other|initials }}</div>
+      <div style="flex:1;min-width:0">
+        <strong style="font-size:13px">{{ other }}</strong>
+        <div class="meta">{{ selected.job_title }} · {{ selected.status|status_label }}</div>
+      </div>
+      <a class="btn secondary small" href="{{ url_for('applications.detail', application_id=selected.id) }}">Başvuru {{ ui.icon("arrow", 14) }}</a>
+    </div>
+    <div class="chat-body" id="chat-body">
+      {% for m in messages %}
+        {% set own = m.sender_id == current_user.id %}
+        <div class="bubble {{ 'own' if own }}">{{ m.body }}<small>{{ "Siz" if own else other }} · {{ m.created_at|dt }}{% if own and m.is_read %} · ✓ Okundu{% endif %}</small></div>
+      {% else %}
+        <div class="chat-empty">{{ ui.icon("message", 28) }}<div>İlk mesajı göndererek konuşmayı başlatın.</div></div>
+      {% endfor %}
+      <span id="chat-end"></span>
+    </div>
+    <form class="chat-compose" method="post" action="{{ url_for('messages.send', application_id=selected.id) }}" data-chat-form>
+      {{ ui.csrf() }}
+      <textarea class="field" name="body" rows="1" aria-label="Mesaj yaz" placeholder="Bir mesaj yazın..." title="Enter: gönder · Shift+Enter: yeni satır" maxlength="2000" required autocomplete="off"></textarea>
+      <button class="btn" type="submit">{{ ui.icon("send", 17) }} <span class="hide-sm">Gönder</span></button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

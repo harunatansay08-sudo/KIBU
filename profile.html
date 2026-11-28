@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ "Profilim" if current_user.role == 'seeker' else "Şirket profili" }}{% endblock %}
+{% block content %}
+{% set is_seeker = current_user.role == 'seeker' %}
+<div class="eyebrow">{{ "ADAY PROFİLİ" if is_seeker else "ŞİRKET PROFİLİ" }}</div>
+<h1 class="page-title">{{ "Profilim" if is_seeker else "Şirket profili" }}</h1>
+<p class="subtitle">{{ "Bu bilgiler başvurduğun işverenlerle paylaşılır." if is_seeker else "Bu bilgiler ilan detay sayfalarında adaylara gösterilir." }}</p>
+
+<div class="detail-grid" style="margin-top:22px">
+  <section class="panel detail-main">
+    {% if errors %}<div class="alert alert-error" role="alert">Lütfen işaretli alanları düzeltin.</div>{% endif %}
+    <form method="post" action="{{ url_for('profile.edit') }}" data-validate novalidate>
+      {{ ui.csrf() }}
+      <div class="formgrid">
+        {% if is_seeker %}
+          <div class="formgroup full">
+            <label for="full_name">Ad soyad</label>
+            <input class="field{{ ui.invalid(errors, 'full_name') }}" id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" minlength="2" maxlength="80" required>
+            {{ ui.field_error(errors, 'full_name') }}
+          </div>
+        {% else %}
+          <div class="formgroup full">
+            <label for="company_name">Şirket adı</label>
+            <input class="field{{ ui.invalid(errors, 'company_name') }}" id="company_name" name="company_name" value="{{ form.get('company_name', '') }}" minlength="2" maxlength="100" required>
+            {{ ui.field_error(errors, 'company_name') }}
+          </div>
+        {% endif %}
+        <div class="formgroup">
+          <label for="location">Şehir</label>
+          <select class="select{{ ui.invalid(errors, 'location') }}" id="location" name="location">{{ ui.location_options(form.get('location')) }}</select>
+          {{ ui.field_error(errors, 'location') }}
+        </div>
+        <div class="formgroup">
+          <label for="phone">Telefon <span class="hint">(isteğe bağlı)</span></label>
+          <input class="field{{ ui.invalid(errors, 'phone') }}" id="phone" name="phone" type="tel" value="{{ form.get('phone', '') }}" maxlength="20" placeholder="+90 548 000 00 00">
+          {{ ui.field_error(errors, 'phone') }}
+        </div>
+        {% if is_seeker %}
+          <div class="formgroup full">
+            <label for="skills">Yetenekler <span class="hint">(virgülle ayırın)</span></label>
+            <input class="field{{ ui.invalid(errors, 'skills') }}" id="skills" name="skills" value="{{ form.get('skills', '') }}" maxlength="300" placeholder="İngilizce, Excel, Müşteri ilişkileri">
+            {{ ui.field_error(errors, 'skills') }}
+          </div>
+          <div class="formgroup full">
+            <label for="bio">Hakkımda</label>
+            <textarea class="field{{ ui.invalid(errors, 'bio') }}" id="bio" name="bio" maxlength="1000" placeholder="Kısaca kendinden bahset...">{{ form.get('bio', '') }}</textarea>
+            {{ ui.field_error(errors, 'bio') }}
+          </div>
+        {% else %}
+          <div class="formgroup full">
+            <label for="website">Web sitesi <span class="hint">(isteğe bağlı)</span></label>
+            <input class="field{{ ui.invalid(errors, 'website') }}" id="website" name="website" type="url" value="{{ form.get('website', '') }}" maxlength="150" placeholder="https://">
+            {{ ui.field_error(errors, 'website') }}
+          </div>
+          <div class="formgroup full">
+            <label for="description">Şirket açıklaması</label>
+            <textarea class="field tall{{ ui.invalid(errors, 'description') }}" id="description" name="description" maxlength="1500">{{ form.get('description', '') }}</textarea>
+            {{ ui.field_error(errors, 'description') }}
+          </div>
+        {% endif %}
+      </div>
+      <div class="actions" style="margin-top:22px"><button class="btn" type="submit">{{ ui.icon("check", 16) }} Kaydet</button></div>
+    </form>
+  </section>
+
+  <aside class="detail-side">
+    <section class="panel">
+      <h3>Hesap</h3>
+      <dl class="info-list">
+        <dt>E-posta</dt><dd>{{ current_user.email }}</dd>
+        <dt>Hesap türü</dt><dd>{{ ROLES[current_user.role] }}</dd>
+        <dt>Üyelik</dt><dd>{{ current_user.created_at|dt }}</dd>
+      </dl>
+      {% if not is_seeker %}
+        <a class="linkbtn" style="margin-top:14px" href="{{ url_for('main.company', employer_id=current_user.id) }}">{{ ui.icon("eye", 14) }} Herkese açık şirket sayfası</a>
+      {% endif %}
+    </section>
+    <section class="panel" id="password">
+      <h3>Şifre değiştir</h3>
+      <form method="post" action="{{ url_for('profile.change_password') }}" data-validate novalidate>
+        {{ ui.csrf() }}
+        <div class="formgroup" style="margin-top:0">
+          <label for="current_password">Mevcut şifre</label>
+          <input class="field" id="current_password" name="current_password" type="password" required autocomplete="current-password">
+        </div>
+        <div class="formgroup">
+          <label for="new_password">Yeni şifre</label>
+          <input class="field" id="new_password" name="new_password" type="password" minlength="8" required autocomplete="new-password" data-password>
+        </div>
+        <div class="formgroup">
+          <label for="new_password_confirm">Yeni şifre (tekrar)</label>
+          <input class="field" id="new_password_confirm" name="new_password_confirm" type="password" required autocomplete="new-password" data-match="new_password">
+        </div>
+        <button class="btn small" type="submit" style="margin-top:12px">Şifreyi güncelle</button>
+      </form>
+    </section>
+    {% if is_seeker %}
+    <section class="panel">
+      <h3>CV</h3>
+      {% if profile.cv_stored_name %}
+        <p class="small-text">{{ ui.icon("file", 14) }} <a href="{{ url_for('profile.download_cv', user_id=current_user.id) }}">{{ profile.cv_original_name }}</a></p>
+        <form method="post" action="{{ url_for('profile.delete_cv') }}" data-confirm="CV dosyanız kalıcı olarak silinecek.">
+          {{ ui.csrf() }}<button class="btn secondary small" type="submit">CV'yi sil</button>
+        </form>
+      {% else %}
+        <p class="muted small-text">Henüz CV yüklemedin.</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('profile.upload_cv') }}" enctype="multipart/form-data" style="margin-top:14px" data-cv-form>
+        {{ ui.csrf() }}
+        <label class="formgroup" for="cv" style="margin-top:0"><span class="label-text">{{ "Yeni CV yükle" if profile.cv_stored_name else "CV yükle" }} (PDF, en fazla 2 MB)</span>
+          <input class="field" id="cv" name="cv" type="file" accept=".pdf,application/pdf" required data-max-bytes="2097152">
+        </label>
+        <button class="btn small" type="submit" style="margin-top:10px">{{ ui.icon("file", 15) }} Yükle</button>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

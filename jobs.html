@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}İş ilanları{% endblock %}
+{% block content %}
+<div class="eyebrow">İŞ İLANLARI</div>
+<h1 class="page-title">Sıradaki fırsatın burada olabilir.</h1>
+<p class="subtitle">Pozisyon, şirket veya anahtar kelimeyle ara; şehir ve çalışma şekline göre filtrele.</p>
+
+{# GET form: filters appear in the URL (/jobs?q=barista&location=Girne), so results can be bookmarked. #}
+<form class="filters" method="get" action="{{ url_for('main.jobs') }}" role="search">
+  <div class="search">{{ ui.icon("search", 18) }}
+    <input aria-label="İş ilanı ara" name="q" value="{{ q }}" maxlength="100" placeholder="Pozisyon, şirket veya anahtar kelime...">
+  </div>
+  <select class="select" name="location" aria-label="Şehir" data-autosubmit>
+    {{ ui.location_options(location, empty_label="Tüm şehirler") }}
+  </select>
+  <select class="select" name="type" aria-label="Çalışma şekli" data-autosubmit>
+    <option value="">Tüm çalışma şekilleri</option>
+    {% for code, label in EMPLOYMENT_TYPES.items() %}<option value="{{ code }}" {{ 'selected' if code == emp_type }}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">{{ ui.icon("search", 16) }} Ara</button>
+</form>
+
+<div class="section-head">
+  <div><h2>{{ total }} ilan bulundu</h2><p>{% if q or location or emp_type %}Filtrelere uygun sonuçlar.{% else %}Tüm aktif ilanlar.{% endif %}</p></div>
+  {% if q or location or emp_type %}<a class="linkbtn" href="{{ url_for('main.jobs') }}">Filtreleri temizle {{ ui.icon("x", 14) }}</a>{% endif %}
+</div>
+{% if jobs %}
+  <div class="cards">{% for job in jobs %}{{ ui.job_card(job, job.id in applied) }}{% endfor %}</div>
+  {% if pages > 1 %}
+  {# Keep the current filters in the page links. #}
+  <nav class="pagination" aria-label="Sayfalar">
+    {% if page > 1 %}<a class="btn secondary small" href="{{ url_for('main.jobs', q=q, location=location, type=emp_type, page=page-1) }}">{{ ui.icon("back", 14) }} Önceki</a>{% endif %}
+    <span class="muted small-text">Sayfa {{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a class="btn secondary small" href="{{ url_for('main.jobs', q=q, location=location, type=emp_type, page=page+1) }}">Sonraki {{ ui.icon("arrow", 14) }}</a>{% endif %}
+  </nav>
+  {% endif %}
+{% elif total and page > 1 %}
+  {{ ui.empty_state("📄", "Bu sayfada ilan yok", "İstediğin sayfa sonuç sayısından büyük.", url_for('main.jobs', q=q, location=location, type=emp_type), "İlk sayfaya dön") }}
+{% else %}
+  {{ ui.empty_state("🔎", "İlan bulunamadı", "Arama veya filtrelerini değiştirip tekrar deneyebilirsin.", url_for('main.jobs'), "Filtreleri temizle") }}
+{% endif %}
+{% endblock %}

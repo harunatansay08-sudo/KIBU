@@ -1,0 +1,115 @@
+{#- base.html — the shared layout. Every page "extends" this file and only
+    fills the {% block content %}. Structure follows the original prototype:
+    sidebar (desktop) + topbar + content, and a bottom tab bar on phones. -#}
+{% import "_macros.html" as ui with context %}
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#4258e8">
+  <title>{% block title %}İş fırsatların, tek yerde{% endblock %} — KİBU</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234258e8'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='900' font-size='19' fill='white' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body class="{{ 'role-' ~ current_user.role if current_user else 'guest' }}">
+<a class="skip-link" href="#main-content">İçeriğe geç</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Kenar menü">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <span class="brand-badge">K.</span>
+      <div><span class="brand-name">KİBU</span><small>İş dünyasına bağlan</small></div>
+    </a>
+    <div class="navlabel">MENÜ</div>
+    <nav class="nav" aria-label="Ana gezinme">
+      {% for item in nav_items %}
+        <a class="navbtn {{ 'active' if request.endpoint in item.match }}" href="{{ item.url }}"
+           {% if request.endpoint in item.match %}aria-current="page"{% endif %}>
+          {{ ui.icon(item.icon) }} {{ item.label }}
+          {% if item.badge %}<span class="numb" aria-label="{{ item.badge }} okunmamış">{{ item.badge }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="demo-note">
+        <strong>✨ KİBU MVP v1.0</strong>
+        <p>AII020 öğrenci projesi. Veriler yerel SQLite veritabanında saklanır.</p>
+      </div>
+      {% if current_user %}
+      <div class="profile">
+        <div class="avatar">{{ current_user_name|initials }}</div>
+        <div class="profile-text"><b>{{ current_user_name }}</b><span>{{ ROLES[current_user.role] }} hesabı</span></div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          {{ ui.csrf() }}
+          <button class="icon-btn" type="submit" title="Çıkış yap" aria-label="Çıkış yap">{{ ui.icon("logout", 18) }}</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <main class="pagewrap">
+    <header class="topbar">
+      <a class="brand brand-mobile" href="{{ url_for('main.index') }}"><span class="brand-badge">K.</span><span class="brand-name">KİBU</span></a>
+      <div class="crumb">KİBU <span class="crumb-sep">/</span> <strong>{{ self.title() }}</strong></div>
+      <div class="top-actions">
+        {% if current_user %}
+          <a class="bell" href="{{ url_for('main.notifications') }}" aria-label="Bildirimler{% if unread_notifications %} ({{ unread_notifications }} yeni){% endif %}">
+            {{ ui.icon("bell", 18) }}{% if unread_notifications %}<i class="dot"></i>{% endif %}
+          </a>
+          <a class="bell" href="{{ url_for('messages.inbox') }}" aria-label="Mesajlar{% if unread_messages %} ({{ unread_messages }} okunmamış){% endif %}">
+            {{ ui.icon("message", 18) }}{% if unread_messages %}<i class="dot"></i>{% endif %}
+          </a>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="mobile-only">
+            {{ ui.csrf() }}
+            <button class="bell" type="submit" aria-label="Çıkış yap">{{ ui.icon("logout", 18) }}</button>
+          </form>
+        {% else %}
+          <a class="btn secondary small" href="{{ url_for('auth.login') }}">Giriş yap</a>
+          <a class="btn small" href="{{ url_for('auth.register') }}">Kayıt ol</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="content" id="main-content">
+      {% block content %}{% endblock %}
+      <div class="footer-note">KİBU v1.0 • AII020 System Analysis &amp; Design • Near East University • İlan ve şirket isimleri kurgusaldır.</div>
+    </div>
+  </main>
+</div>
+
+{# iPhone-style bottom tab bar (visible only on small screens, see style.css) #}
+<nav class="tabbar" aria-label="Mobil gezinme">
+  {% for item in nav_items if item.mobile %}
+    <a class="tab {{ 'active' if request.endpoint in item.match }}" href="{{ item.url }}">
+      <span class="tab-icon">{{ ui.icon(item.icon, 22) }}{% if item.badge %}<span class="tab-badge">{{ item.badge }}</span>{% endif %}</span>
+      <span class="tab-label">{{ item.short }}</span>
+    </a>
+  {% endfor %}
+</nav>
+
+{# Flash messages from Flask -> toast notifications (main.js hides them after a few seconds). #}
+<div class="toast-stack" aria-live="polite">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="toast visible toast-{{ category }}" role="status">
+      <span>{{ message }}</span>
+      <button type="button" class="toast-close" aria-label="Kapat">×</button>
+    </div>
+  {% endfor %}
+</div>
+
+{# One reusable confirmation dialog, opened by main.js for forms with data-confirm="..." #}
+<div class="modal-overlay" id="confirm-modal" hidden>
+  <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="modal-head"><h2 id="confirm-title">Emin misiniz?</h2></div>
+    <p id="confirm-text"></p>
+    <div class="actions">
+      <button type="button" class="btn" data-confirm-ok>Evet, devam et</button>
+      <button type="button" class="btn secondary" data-modal-close>Vazgeç</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

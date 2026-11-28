@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Giriş yap{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="eyebrow">HOŞ GELDİN</div>
+    <h1 class="page-title">KİBU hesabına giriş yap</h1>
+    <p class="subtitle">Başvurularını, ilanlarını ve mesajlarını kaldığın yerden takip et.</p>
+    {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('auth.login') }}" data-validate novalidate>
+      {{ ui.csrf() }}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="formgroup">
+        <label for="email">E-posta</label>
+        <input class="field" id="email" name="email" type="email" value="{{ email }}" maxlength="120" required autocomplete="email" autofocus>
+      </div>
+      <div class="formgroup">
+        <label for="password">Şifre</label>
+        <input class="field" id="password" name="password" type="password" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-block" type="submit" style="margin-top:20px">Giriş yap {{ ui.icon("arrow", 16) }}</button>
+    </form>
+    <p class="auth-switch">Hesabın yok mu? <a href="{{ url_for('auth.register') }}">Kayıt ol</a></p>
+  </div>
+</div>
+{% endblock %}

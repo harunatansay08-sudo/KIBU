@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Bildirimler{% endblock %}
+{% block content %}
+<div class="eyebrow">BİLDİRİMLER</div>
+<h1 class="page-title">Bildirimler</h1>
+<p class="subtitle">Başvuru durumu, mülakat ve yeni başvuru bildirimleri.</p>
+<div style="height:20px"></div>
+{% for n in items %}
+  <a class="notification {{ 'unread' if not n.is_read }}" href="{{ n.link or '#' }}">
+    <span class="notif-dot" aria-hidden="true"></span>
+    <div><div class="notif-text">{{ n.message }}</div><div class="rowmeta">{{ n.created_at|dt }}</div></div>
+    {% if not n.is_read %}<span class="pill blue">Yeni</span>{% endif %}
+  </a>
+{% else %}
+  {{ ui.empty_state("🔔", "Bildirim yok", "Yeni bir gelişme olduğunda burada göreceksin.") }}
+{% endfor %}
+{% endblock %}

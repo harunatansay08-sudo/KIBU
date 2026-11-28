@@ -1,0 +1,28 @@
+{#- Employer-side candidate rows with an inline status form. Expects `applications`. -#}
+{% import "_macros.html" as ui with context %}
+{% for a in applications %}
+  <article class="cand-row">
+    <div class="row-main">
+      <div class="avatar">{{ a.applicant_name|initials }}</div>
+      <div>
+        <div class="rowtitle"><a href="{{ url_for('applications.detail', application_id=a.id) }}">{{ a.applicant_name }}</a></div>
+        <div class="rowmeta">{{ a.job_title }} · {{ a.created_at|date_short }} · {{ a.applicant_email }}</div>
+        <div class="rowmeta">{% if a.applicant_cv %}{{ ui.icon("file", 12) }} CV yüklü{% else %}CV yok{% endif %}{% if a.applicant_location %} · {{ a.applicant_location }}{% endif %}</div>
+      </div>
+    </div>
+    <div class="right-actions">
+      {{ ui.status_pill(a.status) }}
+      {% if a.status != 'withdrawn' %}
+      <form method="post" action="{{ url_for('applications.update_status', application_id=a.id) }}" class="inline-form">
+        {{ ui.csrf() }}
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <select class="select select-sm" name="status" aria-label="{{ a.applicant_name }} başvuru durumu" data-autosubmit>
+          {% for code in EMPLOYER_STATUS_CHOICES %}<option value="{{ code }}" {{ 'selected' if code == a.status }}>{{ code|status_label }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn secondary small" type="submit">Kaydet</button></noscript>
+      </form>
+      {% endif %}
+      <a class="btn small" href="{{ url_for('applications.detail', application_id=a.id) }}">İncele {{ ui.icon("arrow", 14) }}</a>
+    </div>
+  </article>
+{% endfor %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}{{ "İlanı düzenle" if job else "Yeni ilan" }}{% endblock %}
+{% block content %}
+<a class="linkbtn back-link" href="{{ url_for('employer.my_jobs') }}">{{ ui.icon("back", 15) }} İlanlarım</a>
+<div class="panel form-panel">
+  <div class="eyebrow">İŞVEREN PANELİ</div>
+  <h1 class="page-title">{{ "İlanı düzenle" if job else "Yeni ilan oluştur" }}</h1>
+  <p class="subtitle">Pozisyonu net anlatan bir ilan daha uygun adaylar getirir.</p>
+  {% if errors %}<div class="alert alert-error" role="alert">Lütfen işaretli alanları düzeltin.</div>{% endif %}
+
+  <form method="post" data-validate novalidate>
+    {{ ui.csrf() }}
+    <div class="formgrid">
+      <div class="formgroup full">
+        <label for="title">Pozisyon adı</label>
+        <input id="title" class="field{{ ui.invalid(errors, 'title') }}" name="title" value="{{ form.get('title', '') }}" minlength="3" maxlength="100" required placeholder="Örn. Resepsiyon Görevlisi">
+        {{ ui.field_error(errors, 'title') }}
+      </div>
+      <div class="formgroup full">
+        <label for="company_name">Şirket adı</label>
+        <input id="company_name" class="field{{ ui.invalid(errors, 'company_name') }}" name="company_name" value="{{ form.get('company_name', '') }}" minlength="2" maxlength="100" required>
+        {{ ui.field_error(errors, 'company_name') }}
+      </div>
+      <div class="formgroup">
+        <label for="location">Şehir</label>
+        <select id="location" class="select{{ ui.invalid(errors, 'location') }}" name="location" required>{{ ui.location_options(form.get('location')) }}</select>
+        {{ ui.field_error(errors, 'location') }}
+      </div>
+      <div class="formgroup">
+        <label for="employment_type">Çalışma şekli</label>
+        <select id="employment_type" class="select{{ ui.invalid(errors, 'employment_type') }}" name="employment_type" required>
+          {% for code, label in EMPLOYMENT_TYPES.items() %}<option value="{{ code }}" {{ 'selected' if code == form.get('employment_type') }}>{{ label }}</option>{% endfor %}
+        </select>
+        {{ ui.field_error(errors, 'employment_type') }}
+      </div>
+      <div class="formgroup">
+        <label for="salary">Ücret bilgisi <span class="hint">(isteğe bağlı)</span></label>
+        <input id="salary" class="field{{ ui.invalid(errors, 'salary') }}" name="salary" value="{{ form.get('salary', '') }}" maxlength="60" placeholder="Örn. ₺30.000 – ₺38.000 veya Mülakatta">
+        {{ ui.field_error(errors, 'salary') }}
+      </div>
+      <div class="formgroup">
+        <label for="tags">Etiketler <span class="hint">(virgülle ayırın)</span></label>
+        <input id="tags" class="field{{ ui.invalid(errors, 'tags') }}" name="tags" value="{{ form.get('tags', '') }}" maxlength="120" placeholder="Turizm, İngilizce">
+        {{ ui.field_error(errors, 'tags') }}
+      </div>
+      <div class="formgroup full">
+        <label for="description">İş açıklaması</label>
+        <textarea id="description" class="field tall{{ ui.invalid(errors, 'description') }}" name="description" minlength="20" maxlength="3000" required placeholder="Görevler, beklenen nitelikler, çalışma saatleri...">{{ form.get('description', '') }}</textarea>
+        {{ ui.field_error(errors, 'description') }}
+      </div>
+    </div>
+    <div class="actions" style="margin-top:22px">
+      <button class="btn" type="submit">{{ ui.icon("check", 16) }} {{ "Değişiklikleri kaydet" if job else "İlanı yayınla" }}</button>
+      <a class="btn secondary" href="{{ url_for('employer.my_jobs') }}">Vazgeç</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

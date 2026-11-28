@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="empty" style="margin-top:20px">
+  <span class="empty-icon" aria-hidden="true">{{ {400: "⚠️", 403: "🔒", 404: "🧭", 405: "🚫", 500: "🛠️"}.get(code, "⚠️") }}</span>
+  <div class="eyebrow">HATA {{ code }}</div>
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+  <a class="btn" href="{{ url_for('main.index') }}">Ana sayfaya dön</a>
+</div>
+{% endblock %}

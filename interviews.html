@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Mülakatlar{% endblock %}
+{% block content %}
+<div class="eyebrow">MÜLAKAT TAKVİMİ</div>
+<h1 class="page-title">Mülakatlar</h1>
+<p class="subtitle">{{ "İşverenlerin size önerdiği mülakatlar." if current_user.role == 'seeker' else "Adaylarla planladığınız mülakatlar." }}</p>
+
+<div class="section-head"><div><h2>Yaklaşan ({{ upcoming|length }})</h2></div></div>
+{% if upcoming %}
+  {% with items=upcoming %}{% include "_interview_list.html" %}{% endwith %}
+{% else %}
+  {{ ui.empty_state("📅", "Yaklaşan mülakat yok",
+       "Bir işveren mülakat planladığında burada ve bildirimlerinde göreceksin." if current_user.role == 'seeker'
+       else "Bir başvuruyu açıp “Mülakat planla” butonunu kullanabilirsiniz.") }}
+{% endif %}
+
+{% if past %}
+<div class="section-head"><div><h2>Geçmiş ve iptal edilenler</h2></div></div>
+{% with items=past %}{% include "_interview_list.html" %}{% endwith %}
+{% endif %}
+{% endblock %}

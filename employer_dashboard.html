@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Genel bakış{% endblock %}
+{% block content %}
+<div class="eyebrow">İŞVEREN KONTROL PANELİ</div>
+<div class="section-head" style="margin-top:5px">
+  <div><h1 class="page-title">Tekrar hoş geldiniz, {{ current_user_name }} 👋</h1><p class="subtitle">İlanlarınızı, başvurularınızı ve aday mesajlarını tek ekrandan yönetin.</p></div>
+  <a class="btn" href="{{ url_for('employer.new_job') }}">{{ ui.icon("plus", 16) }} Yeni ilan ekle</a>
+</div>
+
+<div class="stats">
+  <a class="stat" href="{{ url_for('employer.my_jobs') }}"><div class="stat-icon">{{ ui.icon("briefcase", 22) }}</div><div><b>{{ stats.jobs }}</b><span>Aktif ilan</span></div></a>
+  <a class="stat" href="{{ url_for('applications.list_applications') }}"><div class="stat-icon">{{ ui.icon("users", 22) }}</div><div><b>{{ stats.applications }}</b><span>Başvuru ({{ stats.pending }} bekleyen)</span></div></a>
+  <a class="stat" href="{{ url_for('messages.inbox') }}"><div class="stat-icon">{{ ui.icon("message", 22) }}</div><div><b>{{ stats.messages }}</b><span>Okunmamış mesaj</span></div></a>
+</div>
+
+{% if interviews %}
+<div class="section-head"><div><h2>Yaklaşan mülakatlar</h2></div><a class="linkbtn" href="{{ url_for('applications.interviews') }}">Tümü {{ ui.icon("arrow", 15) }}</a></div>
+{% with items=interviews %}{% include "_interview_list.html" %}{% endwith %}
+{% endif %}
+
+<div class="section-head"><div><h2>Son başvurular</h2><p>İlanlarınıza gelen yeni adaylar.</p></div><a class="linkbtn" href="{{ url_for('applications.list_applications') }}">Tüm başvurular {{ ui.icon("arrow", 15) }}</a></div>
+{% if recent %}
+  {% with applications=recent %}{% include "_candidate_rows.html" %}{% endwith %}
+{% else %}
+  {{ ui.empty_state("👥", "Henüz başvuru yok", "İlanlarınıza başvuru geldiğinde burada görünecek.", url_for('employer.my_jobs'), "İlanlarımı gör") }}
+{% endif %}
+{% endblock %}

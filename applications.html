@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Başvurularım{% endblock %}
+{% block content %}
+<div class="eyebrow">BAŞVURU TAKİBİ</div>
+<h1 class="page-title">Başvurularım</h1>
+<p class="subtitle">Başvurularının durumunu buradan takip edebilirsin.</p>
+<div class="status-legend">{% for code, (label, color) in APPLICATION_STATUSES.items() %}<span class="pill {{ color }}">{{ label }}</span>{% endfor %}</div>
+{% for a in applications %}
+  <article class="app-row">
+    <div class="row-main">{{ ui.company_avatar(a.company_name) }}
+      <div>
+        <div class="rowtitle"><a href="{{ url_for('applications.detail', application_id=a.id) }}">{{ a.job_title }}</a></div>
+        <div class="rowmeta">{{ a.company_name }} · {{ a.job_location }} · {{ a.created_at|date_short }}</div>
+      </div>
+    </div>
+    <div class="right-actions">
+      {{ ui.status_pill(a.status) }}
+      <a class="btn secondary small" href="{{ url_for('messages.inbox', app=a.id) }}">{{ ui.icon("message", 16) }} Mesajlar</a>
+      <a class="btn small" href="{{ url_for('applications.detail', application_id=a.id) }}">Detay {{ ui.icon("arrow", 14) }}</a>
+    </div>
+  </article>
+{% else %}
+  {{ ui.empty_state("📨", "Henüz başvurun yok", "Bir ilan seçerek başvuru gönderebilirsin. İlk adımı attığında durumunu buradan takip edeceksin.", url_for('main.jobs'), "İlanlara git") }}
+{% endfor %}
+{% endblock %}

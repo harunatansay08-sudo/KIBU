@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Başvuru #{{ app.id }}{% endblock %}
+{% block content %}
+{% set is_employer = current_user.id == app.employer_id %}
+{% set steps = ["pending", "under_review", "interview", "accepted"] %}
+<a class="linkbtn back-link" href="{{ url_for('applications.list_applications') }}">{{ ui.icon("back", 15) }} Başvurular</a>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="panel">
+      <div class="job-top">
+        <div class="row-main">
+          {% if is_employer %}<div class="avatar avatar-lg">{{ app.applicant_name|initials }}</div>{% else %}{{ ui.company_avatar(app.company_name, "lg") }}{% endif %}
+          <div>
+            <span class="eyebrow">BAŞVURU #{{ app.id }}</span>
+            <h1 class="page-title" style="margin-top:4px">{{ app.applicant_name if is_employer else app.job_title }}</h1>
+            <div class="meta">
+              {% if is_employer %}<a href="{{ url_for('main.job_detail', job_id=app.job_id) }}"><strong>{{ app.job_title }}</strong></a>
+              {% else %}<strong>{{ app.company_name }}</strong> · <a href="{{ url_for('main.job_detail', job_id=app.job_id) }}">İlanı gör</a>{% endif %}
+              · {{ app.created_at|dt }}
+            </div>
+          </div>
+        </div>
+        {{ ui.status_pill(app.status) }}
+      </div>
+
+      {# Status timeline: shows the applicant where the process stands. #}
+      <ol class="timeline" aria-label="Başvuru aşamaları">
+        {% if app.status in ('rejected', 'withdrawn') %}
+          <li class="done">Başvuru alındı</li><li class="rejected">{{ app.status|status_label }}</li>
+        {% else %}
+          {% for s in steps %}
+            <li class="{{ 'done' if loop.index0 <= steps.index(app.status) }}">{{ s|status_label }}</li>
+          {% endfor %}
+        {% endif %}
+      </ol>
+
+      {% if app.note %}<h3>Adayın notu</h3><p class="prewrap">{{ app.note }}</p>{% endif %}
+
+      {% if is_employer %}
+        <h3>Aday bilgileri</h3>
+        <dl class="info-list">
+          <dt>E-posta</dt><dd><a href="mailto:{{ app.applicant_email }}">{{ app.applicant_email }}</a></dd>
+          {% if app.applicant_phone %}<dt>Telefon</dt><dd>{{ app.applicant_phone }}</dd>{% endif %}
+          {% if app.applicant_location %}<dt>Şehir</dt><dd>{{ app.applicant_location }}</dd>{% endif %}
+          {% if app.applicant_skills %}<dt>Yetenekler</dt><dd>{% for s in app.applicant_skills|tag_list %}<span class="pill">{{ s }}</span> {% endfor %}</dd>{% endif %}
+          {% if app.applicant_bio %}<dt>Hakkında</dt><dd class="prewrap">{{ app.applicant_bio }}</dd>{% endif %}
+          <dt>CV</dt><dd>{% if app.applicant_cv %}<a class="linkbtn" href="{{ url_for('profile.download_cv', user_id=app.applicant_id) }}">{{ ui.icon("file", 14) }} {{ app.applicant_cv }} indir</a>{% else %}<span class="muted">Yüklenmemiş</span>{% endif %}</dd>
+        </dl>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="section-head" style="margin:0 0 12px"><div><h3 style="margin:0">Mülakatlar</h3></div>
+        {% if is_employer and app.status not in ('rejected', 'withdrawn') %}
+          <button class="btn small" type="button" data-modal-open="interview-modal">{{ ui.icon("calendar", 15) }} Mülakat planla</button>
+        {% endif %}
+      </div>
+      {% for i in interviews %}
+        <div class="interview-card static {{ 'cancelled' if i.status == 'cancelled' }}">
+          <div class="date-chip"><b>{{ i.scheduled_at|date_short }}</b><span>{{ i.scheduled_at|time_only }}</span></div>
+          <div style="flex:1">
+            <div class="rowtitle">{{ i.scheduled_at|dt }} · {{ i.mode|interview_mode_label }}</div>
+            {% if i.location %}<div class="rowmeta">{{ ui.icon("pin", 12) }} {{ i.location }}</div>{% endif %}
+            {% if i.notes %}<div class="rowmeta prewrap">{{ i.notes }}</div>{% endif %}
+            {% if i.status == 'scheduled' %}
+              <div style="margin-top:6px"><span class="pill {{ i.applicant_response|response_color }}">{{ i.applicant_response|response_label }}</span></div>
+            {% endif %}
+          </div>
+          {% if i.status == 'cancelled' %}<span class="pill red">İptal edildi</span>
+          {% elif is_employer %}
+            <form method="post" action="{{ url_for('applications.cancel_interview', interview_id=i.id) }}" data-confirm="Bu mülakat iptal edilecek ve adaya bildirim gidecek.">
+              {{ ui.csrf() }}<button class="btn secondary small" type="submit">İptal et</button>
+            </form>
+          {% else %}
+            {# The applicant answers the proposal (can change their answer later). #}
+            <div class="interview-actions">
+              {% if i.applicant_response != 'accepted' %}
+              <form method="post" action="{{ url_for('applications.respond_interview', interview_id=i.id) }}">
+                {{ ui.csrf() }}<input type="hidden" name="response" value="accepted">
+                <button class="btn small" type="submit">{{ ui.icon("check", 14) }} Onayla</button>
+              </form>
+              {% endif %}
+              {% if i.applicant_response != 'declined' %}
+              <form method="post" action="{{ url_for('applications.respond_interview', interview_id=i.id) }}"
+                    data-confirm="İşverene bu zamanın size uygun olmadığı bildirilecek. Ardından mesajla yeni bir zaman önerebilirsiniz.">
+                {{ ui.csrf() }}<input type="hidden" name="response" value="declined">
+                <button class="btn secondary small" type="submit">Uygun değilim</button>
+              </form>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="muted small-text">{{ "Henüz mülakat planlanmadı." if is_employer else "Henüz mülakat planlanmadı. İşveren bir tarih önerdiğinde burada göreceksin." }}</p>
+      {% endfor %}
+    </section>
+  </div>
+
+  <aside class="detail-side">
+    <section class="panel">
+      <h3>Mesajlar</h3>
+      <p class="muted small-text">{{ message_count }} mesaj. Bu başvuruya ait görüşme yalnızca siz ve {{ "aday" if is_employer else "işveren" }} tarafından görülebilir.</p>
+      <a class="btn btn-block" href="{{ url_for('messages.inbox', app=app.id) }}">{{ ui.icon("message", 16) }} Görüşmeyi aç</a>
+    </section>
+    {% if is_employer and app.status != 'withdrawn' %}
+    <section class="panel">
+      <h3>Başvuru durumu</h3>
+      <form method="post" action="{{ url_for('applications.update_status', application_id=app.id) }}">
+        {{ ui.csrf() }}
+        <div class="formgroup" style="margin-top:0">
+          <label for="status">Durumu güncelle</label>
+          <select class="select" id="status" name="status">
+            {% for code in EMPLOYER_STATUS_CHOICES %}<option value="{{ code }}" {{ 'selected' if code == app.status }}>{{ code|status_label }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-block" type="submit" style="margin-top:12px">Kaydet</button>
+        <p class="hint" style="margin-top:8px">Aday, durum değiştiğinde bildirim alır.</p>
+      </form>
+    </section>
+    {% elif is_employer %}
+    <section class="panel">
+      <h3>Başvuru durumu</h3>
+      <p class="muted small-text">Aday bu başvuruyu geri çekti. Durum artık değiştirilemez.</p>
+    </section>
+    {% elif app.status in WITHDRAWABLE_STATUSES %}
+    <section class="panel">
+      <h3>Başvuruyu geri çek</h3>
+      <p class="muted small-text">Artık bu pozisyonla ilgilenmiyorsan başvurunu geri çekebilirsin. Planlanmış mülakatlar iptal edilir.</p>
+      <form method="post" action="{{ url_for('applications.withdraw', application_id=app.id) }}"
+            data-confirm="Başvurun geri çekilecek ve bu ilana tekrar başvuramayacaksın. Emin misin?">
+        {{ ui.csrf() }}
+        <button class="btn secondary btn-block" type="submit">Başvuruyu geri çek</button>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+
+{% if is_employer and app.status not in ('rejected', 'withdrawn') %}
+<div class="modal-overlay" id="interview-modal" {{ '' if open_interview else 'hidden' }}>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="interview-title">
+    <div class="modal-head">
+      <div><span class="eyebrow">MÜLAKAT PLANLA</span><h2 id="interview-title">{{ app.applicant_name }}</h2><div class="meta" style="margin-top:7px">{{ app.job_title }}</div></div>
+      <button class="close" type="button" data-modal-close aria-label="Kapat">×</button>
+    </div>
+    <form method="post" action="{{ url_for('applications.schedule_interview', application_id=app.id) }}" data-validate novalidate>
+      {{ ui.csrf() }}
+      <div class="formgrid">
+        <div class="formgroup">
+          <label for="scheduled_at">Tarih ve saat</label>
+          <input class="field{{ ui.invalid(errors, 'scheduled_at') }}" type="datetime-local" id="scheduled_at" name="scheduled_at" value="{{ form.get('scheduled_at', '') }}" required data-future>
+          {{ ui.field_error(errors, 'scheduled_at') }}
+        </div>
+        <div class="formgroup">
+          <label for="mode">Mülakat türü</label>
+          <select class="select{{ ui.invalid(errors, 'mode') }}" id="mode" name="mode" required>
+            {% for code, label in INTERVIEW_MODES.items() %}<option value="{{ code }}" {{ 'selected' if code == form.get('mode') }}>{{ label }}</option>{% endfor %}
+          </select>
+          {{ ui.field_error(errors, 'mode') }}
+        </div>
+        <div class="formgroup full">
+          <label for="location">Adres / toplantı bağlantısı</label>
+          <input class="field{{ ui.invalid(errors, 'location') }}" id="location" name="location" maxlength="200" value="{{ form.get('location', '') }}" placeholder="Örn. Mavi Kıyı Otel, Girne veya https://meet...">
+          {{ ui.field_error(errors, 'location') }}
+        </div>
+        <div class="formgroup full">
+          <label for="notes">Adaya not (isteğe bağlı)</label>
+          <textarea class="field{{ ui.invalid(errors, 'notes') }}" id="notes" name="notes" maxlength="500" placeholder="Yanınızda getirmeniz gerekenler...">{{ form.get('notes', '') }}</textarea>
+          {{ ui.field_error(errors, 'notes') }}
+        </div>
+      </div>
+      <div class="notice">💡 Kayıttan sonra başvuru durumu otomatik olarak “Mülakat” olur ve adaya bildirim gönderilir.</div>
+      <div class="actions">
+        <button class="btn" type="submit">{{ ui.icon("calendar", 16) }} Mülakatı kaydet</button>
+        <button class="btn secondary" type="button" data-modal-close>Vazgeç</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

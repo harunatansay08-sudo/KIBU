@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Başvurular{% endblock %}
+{% block content %}
+<div class="eyebrow">ADAY YÖNETİMİ</div>
+<h1 class="page-title">Başvurular</h1>
+<p class="subtitle">Adayları görüntüleyin, başvuru durumlarını yönetin ve iletişime geçin.</p>
+
+<form class="filters" method="get" action="{{ url_for('applications.list_applications') }}">
+  <select class="select" name="job" aria-label="İlana göre filtrele" data-autosubmit>
+    <option value="">Tüm ilanlar</option>
+    {% for j in my_jobs %}<option value="{{ j.id }}" {{ 'selected' if j.id == job_filter }}>{{ j.title }}</option>{% endfor %}
+  </select>
+  <select class="select" name="status" aria-label="Duruma göre filtrele" data-autosubmit>
+    <option value="">Tüm durumlar</option>
+    {% for code, (label, _c) in APPLICATION_STATUSES.items() %}<option value="{{ code }}" {{ 'selected' if code == status_filter }}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn secondary" type="submit">Filtrele</button>
+</form>
+
+{% if applications %}
+  {% include "_candidate_rows.html" %}
+{% else %}
+  {{ ui.empty_state("📩", "Başvuru bulunamadı", "Seçili filtrelere uygun başvuru yok veya ilanlarınıza henüz başvuru gelmedi.") }}
+{% endif %}
+{% endblock %}
