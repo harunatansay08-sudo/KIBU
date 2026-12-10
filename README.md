@@ -147,7 +147,7 @@ Demo hesaplarının tamamının şifresi `kibu/seed.py` içindeki `DEMO_PASSWORD
 ## 8. Proje yapısı
 
 ```
-kibu-mvp/
+KIBU/
 ├── app.py                  # Giriş noktası: create_app()
 ├── requirements.txt
 ├── database/schema.sql     # Tüm tablolar, kısıtlar, indeksler
@@ -166,9 +166,12 @@ kibu-mvp/
 ├── static/css/style.css    # Prototipten türetilmiş tasarım
 ├── static/js/main.js       # Toast, modal, onay, doğrulama, sohbet
 ├── tests/                  # conftest.py + test_app.py (46 test)
-├── ARCHITECTURE.md
-└── TEAM_LEARNING_GUIDE.md
+└── docs/
+    ├── ARCHITECTURE.md     # Uygulama mimarisi ve veri modeli
+    └── TEAM_LEARNING_GUIDE.md
 ```
+
+[Mimari rehberi](docs/ARCHITECTURE.md) ve [ekip çalışma rehberi](docs/TEAM_LEARNING_GUIDE.md).
 
 ## 9. Bilinen sınırlamalar (dürüst değerlendirme)
 
