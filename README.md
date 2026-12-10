@@ -189,3 +189,18 @@ Bu bir **akademik demo/MVP**'dir; üretim ortamı için güvenli olduğu iddia e
 - **Şema göçü (migration) yok:** `schema.sql` değiştirilirse eski bir `instance/kibu.sqlite3` yeni sütunları almaz. Bu durumda `flask --app app init-db --reset` ile veritabanını yeniden oluşturun.
 - Saatler sunucunun yerel saatiyle kaydedilir; saat dilimi dönüşümü yapılmaz.
 - SQLite aynı anda çok sayıda yazma işlemi için tasarlanmamıştır; sınıf demosu için yeterlidir.
+
+## İNTERVİEW ve görüntülü mülakat
+
+İşveren, başvuru detayından mülakat planlarken **KİBU görüntülü görüşme** türünü seçer.
+Aday daveti onayladıktan sonra iki taraf da **İNTERVİEW** sekmesindeki odayı açabilir.
+Oda, planlanan saatten 15 dakika önce açılır ve başlangıçtan 2 saat sonra kapanır.
+Tarayıcı, katılım sırasında kamera ve mikrofon izni ister.
+
+Canlı ortamda uygulamayı HTTPS ile sunun. Yerel geliştirmede localhost kullanılabilir.
+İki tarayıcı WebRTC ile bağlanır. KİBU sunucusu bağlantı bilgilerini iletir ve
+görüntü veya ses kaydı tutmaz. Varsayılan STUN adresi
+`stun:stun.l.google.com:19302` olup `KIBU_STUN_URL` ile değiştirilebilir.
+Doğrudan bağlantının engellendiği ağlar için TURN hizmeti kullanın.
+`KIBU_TURN_URL`, `KIBU_TURN_USERNAME` ve `KIBU_TURN_CREDENTIAL` ortam
+değişkenlerini ayarlayın. TURN bilgileri katılımcı tarayıcılarına iletilir.

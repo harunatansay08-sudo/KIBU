@@ -61,13 +61,16 @@
         <div class="interview-card static {{ 'cancelled' if i.status == 'cancelled' }}">
           <div class="date-chip"><b>{{ i.scheduled_at|date_short }}</b><span>{{ i.scheduled_at|time_only }}</span></div>
           <div style="flex:1">
-            <div class="rowtitle">{{ i.scheduled_at|dt }} · {{ i.mode|interview_mode_label }}</div>
+            <div class="rowtitle">{{ i.scheduled_at|dt }} · {{ 'KİBU görüntülü görüşme' if i.mode == 'online' and not i.location else i.mode|interview_mode_label }}</div>
             {% if i.location %}<div class="rowmeta">{{ ui.icon("pin", 12) }} {{ i.location }}</div>{% endif %}
             {% if i.notes %}<div class="rowmeta prewrap">{{ i.notes }}</div>{% endif %}
             {% if i.status == 'scheduled' %}
               <div style="margin-top:6px"><span class="pill {{ i.applicant_response|response_color }}">{{ i.applicant_response|response_label }}</span></div>
             {% endif %}
           </div>
+          {% if i.mode == 'online' and not i.location and i.status == 'scheduled' and i.applicant_response == 'accepted' and app.status not in ('withdrawn', 'rejected') %}
+            <a class="btn small" href="{{ url_for('video.room', interview_id=i.id) }}">Görüşme odası</a>
+          {% endif %}
           {% if i.status == 'cancelled' %}<span class="pill red">İptal edildi</span>
           {% elif is_employer %}
             <form method="post" action="{{ url_for('applications.cancel_interview', interview_id=i.id) }}" data-confirm="Bu mülakat iptal edilecek ve adaya bildirim gidecek.">
@@ -156,6 +159,7 @@
         <div class="formgroup">
           <label for="mode">Mülakat türü</label>
           <select class="select{{ ui.invalid(errors, 'mode') }}" id="mode" name="mode" required>
+            <option value="kibu_video" {{ 'selected' if form.get('mode') == 'kibu_video' }}>KİBU görüntülü görüşme</option>
             {% for code, label in INTERVIEW_MODES.items() %}<option value="{{ code }}" {{ 'selected' if code == form.get('mode') }}>{{ label }}</option>{% endfor %}
           </select>
           {{ ui.field_error(errors, 'mode') }}
@@ -163,6 +167,7 @@
         <div class="formgroup full">
           <label for="location">Adres / toplantı bağlantısı</label>
           <input class="field{{ ui.invalid(errors, 'location') }}" id="location" name="location" maxlength="200" value="{{ form.get('location', '') }}" placeholder="Örn. Mavi Kıyı Otel, Girne veya https://meet...">
+          <small>KİBU görüntülü görüşme için bağlantı girmeniz gerekmez.</small>
           {{ ui.field_error(errors, 'location') }}
         </div>
         <div class="formgroup full">

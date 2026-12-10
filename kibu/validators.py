@@ -139,9 +139,12 @@ def validate_interview(form, now=None):
         data["scheduled_at"] = when.strftime("%Y-%m-%d %H:%M")
     except ValueError:
         errors["scheduled_at"] = "Geçerli bir tarih ve saat seçin."
-    if data["mode"] not in INTERVIEW_MODES:
+    if data["mode"] == "kibu_video":
+        # Existing online interviews carry a meeting location; built-in rooms do not.
+        data["mode"], data["location"] = "online", ""
+    elif data["mode"] not in INTERVIEW_MODES:
         errors["mode"] = "Mülakat türünü seçin."
-    if data["mode"] in ("in_person", "online") and not data["location"]:
+    elif data["mode"] in ("in_person", "online") and not data["location"]:
         errors["location"] = "Yüz yüze için adres, online için bağlantı girin."
     _length(errors, "location", data["location"], "Adres / bağlantı", 0, 200)
     _length(errors, "notes", data["notes"], "Not", 0, 500)

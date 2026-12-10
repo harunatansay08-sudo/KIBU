@@ -1,15 +1,20 @@
 {#- Small shared list of interview cards. Expects `items`. -#}
 {% for i in items %}
-  <a class="interview-card {{ 'cancelled' if i.status == 'cancelled' }}" href="{{ url_for('applications.detail', application_id=i.application_id) }}">
+  <a class="interview-card {{ 'cancelled' if i.status == 'cancelled' }}" href="{{ url_for('video.room', interview_id=i.id) if
+      i.mode == 'online' and not i.location and i.status == 'scheduled' and i.applicant_response == 'accepted'
+      and i.application_status not in ('withdrawn', 'rejected') else url_for('applications.detail', application_id=i.application_id) }}">
     <div class="date-chip"><b>{{ i.scheduled_at|date_short }}</b><span>{{ i.scheduled_at|time_only }}</span></div>
     <div>
       <div class="rowtitle">{{ i.job_title }}</div>
       <div class="rowmeta">
         {{ i.company_name if current_user.role == 'seeker' else i.applicant_name }} ·
-        {{ i.mode|interview_mode_label }}{% if i.location %} · {{ i.location }}{% endif %}
+        {{ 'KİBU görüntülü görüşme' if i.mode == 'online' and not i.location else i.mode|interview_mode_label }}{% if i.location %} · {{ i.location }}{% endif %}
       </div>
     </div>
-    {% if i.status == 'cancelled' %}<span class="pill red">İptal</span>
+    {% if i.mode == 'online' and not i.location and i.status == 'scheduled' and i.applicant_response == 'accepted'
+      and i.application_status not in ('withdrawn', 'rejected') %}
+      <span class="pill blue">Görüşme odası</span>
+    {% elif i.status == 'cancelled' %}<span class="pill red">İptal</span>
     {% else %}<span class="pill {{ i.applicant_response|response_color }}">{{ i.applicant_response|response_label }}</span>{% endif %}
   </a>
 {% endfor %}

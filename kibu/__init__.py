@@ -81,8 +81,8 @@ def create_app(test_config=None):
     app.after_request(add_security_headers)
 
     # --- blueprints ----------------------------------------------------------
-    from .routes import applications, auth, employer, main, messages, profile, seeker
-    for module in (auth, main, seeker, employer, applications, messages, profile):
+    from .routes import applications, auth, employer, main, messages, profile, seeker, video
+    for module in (auth, main, seeker, employer, applications, messages, profile, video):
         app.register_blueprint(module.bp)
 
     # --- template helpers ------------------------------------------------------

@@ -354,3 +354,10 @@ body.modal-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
 }
+
+.video-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.video-grid h2{font-size:1rem;margin:0 0 8px}
+.video-grid video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#161d32;border-radius:12px}
+@media(max-width:600px){
+  .video-grid{gap:8px}
+}

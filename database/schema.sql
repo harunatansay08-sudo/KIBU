@@ -106,6 +106,18 @@ CREATE TABLE IF NOT EXISTS interviews (
 );
 CREATE INDEX IF NOT EXISTS idx_interviews_application ON interviews(application_id);
 
+-- Short-lived WebRTC signaling state, one browser per participant.
+CREATE TABLE IF NOT EXISTS interview_video_peers (
+    interview_id INTEGER NOT NULL REFERENCES interviews(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token TEXT NOT NULL,
+    seen_at INTEGER NOT NULL,
+    peer_token TEXT,
+    sdp TEXT,
+    PRIMARY KEY (interview_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_interview_video_seen ON interview_video_peers(seen_at);
+
 -- 8) notifications: short in-app alerts ("Your status changed", "New interview").
 CREATE TABLE IF NOT EXISTS notifications (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

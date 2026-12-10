@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Görüntülü görüşme{% endblock %}
+{% block content %}
+<a class="btn secondary small" href="{{ url_for('applications.interviews') }}">{{ ui.icon("back", 16) }} İNTERVİEW</a>
+<h1 class="page-title">Görüntülü görüşme</h1>
+<p class="subtitle">{{ application.job_title }} · {{ interview.scheduled_at|dt }}</p>
+{% if window == 'open' %}
+<section class="panel" id="interview-room"
+         data-endpoint="{{ url_for('video.signal', interview_id=interview.id) }}"
+         data-csrf="{{ csrf_token() }}" data-role="{{ current_user.role }}"
+         data-ice-servers='{{ ice_servers|tojson }}'>
+  <div class="video-grid">
+    <div><h2>Karşı taraf</h2><video id="remote-video" autoplay playsinline controls aria-label="Karşı tarafın görüntüsü"></video></div>
+    <div><h2>Siz</h2><video id="local-video" autoplay playsinline muted aria-label="Kamera önizlemeniz"></video></div>
+  </div>
+  <p id="video-status" role="status">Katıldığınızda kamera ve mikrofon izni istenir.</p>
+  <div class="actions">
+    <button type="button" class="btn" id="join-video">{{ ui.icon("video", 16) }} Görüşmeye katıl</button>
+    <button type="button" class="btn secondary" id="toggle-microphone" hidden>Mikrofonu kapat</button>
+    <button type="button" class="btn secondary" id="toggle-camera" hidden>Kamerayı kapat</button>
+    <button type="button" class="btn secondary" id="leave-video" hidden>Görüşmeden ayrıl</button>
+  </div>
+  <noscript><p>Görüntülü görüşme için JavaScript’i etkinleştirin.</p></noscript>
+</section>
+<script src="{{ url_for('static', filename='js/interview-room.js') }}" defer></script>
+{% else %}
+  <div class="notice">
+    {% if window == 'early' %}Oda, mülakat saatinden 15 dakika önce açılır. O saat geldiğinde sayfayı yenileyin.
+    {% elif window == 'unconfirmed' %}Oda, aday mülakatı onayladığında açılabilir.
+    {% else %}Bu görüşme odası kapalı.
+    {% endif %}
+  </div>
+{% endif %}
+<p><a href="{{ url_for('applications.detail', application_id=application.id) }}">Başvuru ve mülakat detayları</a></p>
+{% endblock %}

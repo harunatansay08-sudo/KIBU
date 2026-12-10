@@ -8,6 +8,7 @@ from ..security import is_safe_next, login_required, role_required
 from ..services import (APPLICATION_SELECT, create_notification, get_application_for_user,
                         interviews_for_user)
 from ..validators import validate_interview, validate_interview_response, validate_status
+from .video import video_window
 
 bp = Blueprint("applications", __name__)
 
@@ -175,6 +176,9 @@ def respond_interview(interview_id):
 def interviews():
     rows = interviews_for_user(g.user)
     now = now_str()[:16]
-    upcoming = [i for i in rows if i["status"] == "scheduled" and i["scheduled_at"] >= now]
+    upcoming = [
+        i for i in rows if i["status"] == "scheduled" and
+        (i["scheduled_at"] >= now or video_window(i) == "open")
+    ]
     past = [i for i in rows if i not in upcoming]
     return render_template("interviews.html", upcoming=upcoming, past=list(reversed(past)))

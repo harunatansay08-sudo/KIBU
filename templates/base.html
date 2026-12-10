@@ -83,7 +83,8 @@
 {# iPhone-style bottom tab bar (visible only on small screens, see style.css) #}
 <nav class="tabbar" aria-label="Mobil gezinme">
   {% for item in nav_items if item.mobile %}
-    <a class="tab {{ 'active' if request.endpoint in item.match }}" href="{{ item.url }}">
+    <a class="tab {{ 'active' if request.endpoint in item.match }}" href="{{ item.url }}"
+       {% if request.endpoint in item.match %}aria-current="page"{% endif %}>
       <span class="tab-icon">{{ ui.icon(item.icon, 22) }}{% if item.badge %}<span class="tab-badge">{{ item.badge }}</span>{% endif %}</span>
       <span class="tab-label">{{ item.short }}</span>
     </a>

@@ -76,7 +76,7 @@ def execute(sql, params=()):
 # --- Schema management --------------------------------------------------------
 
 TABLES_IN_DROP_ORDER = [
-    "notifications", "interviews", "messages", "applications",
+    "notifications", "interview_video_peers", "interviews", "messages", "applications",
     "jobs", "employer_profiles", "seeker_profiles", "users",
 ]
 

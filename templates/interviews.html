@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% import "_macros.html" as ui with context %}
-{% block title %}Mülakatlar{% endblock %}
+{% block title %}İNTERVİEW{% endblock %}
 {% block content %}
 <div class="eyebrow">MÜLAKAT TAKVİMİ</div>
-<h1 class="page-title">Mülakatlar</h1>
+<h1 class="page-title">İNTERVİEW</h1>
 <p class="subtitle">{{ "İşverenlerin size önerdiği mülakatlar." if current_user.role == 'seeker' else "Adaylarla planladığınız mülakatlar." }}</p>
 
 <div class="section-head"><div><h2>Yaklaşan ({{ upcoming|length }})</h2></div></div>
