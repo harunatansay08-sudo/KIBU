@@ -100,6 +100,12 @@ Son çalıştırma sonucu (28 Kasım 2026, Python 3.14, Windows 11): **46 passed
 
 ## 6. Demo kullanımı
 
+Yerel geliştirme sunucusunda (`python app.py` veya `flask --app app run --debug`)
+**Giriş yap** sayfasından **Demo aday olarak gir** ya da **Demo işveren olarak gir**
+düğmesine basın. Hazır ilan için demo başvurusu ilk hızlı girişte oluşturulur ve
+iki hesap da aynı başvuru ekranına yönlendirilir. İki rolü aynı anda denemek için
+normal ve gizli tarayıcı pencerelerini kullanın.
+
 Demo hesaplarının tamamının şifresi `kibu/seed.py` içindeki `DEMO_PASSWORD` değeridir (`KibuDemo2026`). Bu yalnızca yerel sınıf demosu içindir.
 
 | Rol | E-posta |

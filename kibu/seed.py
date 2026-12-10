@@ -12,6 +12,7 @@ from werkzeug.security import generate_password_hash
 from .db import get_db, now_str
 
 DEMO_PASSWORD = "KibuDemo2026"
+DEMO_SEEKER_EMAIL = "aday@kibu.test"
 
 EMPLOYERS = [
     # email, company, location, description
@@ -67,7 +68,7 @@ def seed_demo_data():
 
     cur = conn.execute(
         "INSERT INTO users (email, password_hash, role, created_at) VALUES (?, ?, 'seeker', ?)",
-        ("aday@kibu.test", pw, ts))
+        (DEMO_SEEKER_EMAIL, pw, ts))
     conn.execute(
         "INSERT INTO seeker_profiles (user_id, full_name, location, skills, bio) VALUES (?, ?, ?, ?, ?)",
         (cur.lastrowid, "Demo Aday", "Lefkoşa", "İngilizce, Müşteri ilişkileri, MS Office",

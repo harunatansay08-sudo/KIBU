@@ -2,11 +2,12 @@
 
 import sqlite3
 
-from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..db import get_db, now_str, query_one
 from ..security import is_safe_next
+from ..seed import DEMO_PASSWORD, DEMO_SEEKER_EMAIL, EMPLOYERS, JOBS
 from ..validators import validate_registration
 
 bp = Blueprint("auth", __name__)
@@ -20,6 +21,55 @@ def start_session(user_id):
     """Log the user in. session.clear() first prevents 'session fixation'."""
     session.clear()
     session["user_id"] = user_id
+
+
+def local_demo_enabled():
+    return (current_app.debug and current_app.config["SEED_DEMO"]
+            and request.remote_addr in ("127.0.0.1", "::1"))
+
+
+@bp.post("/login/demo")
+def demo_login():
+    if not local_demo_enabled():
+        abort(404)
+    if g.user:
+        return redirect(dashboard_url(g.user))
+
+    role = request.form.get("role")
+    if role not in ("seeker", "employer"):
+        abort(400)
+
+    employer_index, job_title, *_ = JOBS[0]
+    employer_email = EMPLOYERS[employer_index][0]
+    accounts = {}
+    for demo_role, email in (("seeker", DEMO_SEEKER_EMAIL), ("employer", employer_email)):
+        user = query_one("SELECT id, password_hash FROM users WHERE email = ? AND role = ?", (email, demo_role))
+        if user is None or not check_password_hash(user["password_hash"], DEMO_PASSWORD):
+            flash("Hazır demo hesapları bu veritabanında kullanılamıyor.", "error")
+            return redirect(url_for("auth.login"))
+        accounts[demo_role] = user["id"]
+
+    job = query_one("SELECT id FROM jobs WHERE employer_id = ? AND title = ? ORDER BY id LIMIT 1",
+                    (accounts["employer"], job_title))
+    application = None
+    if job:
+        conn = get_db()
+        ts = now_str()
+        with conn:
+            conn.execute(
+                """INSERT INTO applications (job_id, applicant_id, note, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?) ON CONFLICT (job_id, applicant_id) DO NOTHING""",
+                (job["id"], accounts["seeker"], "Hazır demo başvurusu.", ts, ts),
+            )
+            application = conn.execute(
+                "SELECT id FROM applications WHERE job_id = ? AND applicant_id = ?",
+                (job["id"], accounts["seeker"]),
+            ).fetchone()
+
+    start_session(accounts[role])
+    if application:
+        return redirect(url_for("applications.detail", application_id=application["id"]))
+    return redirect(url_for("seeker.dashboard" if role == "seeker" else "employer.dashboard"))
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -80,7 +130,8 @@ def login():
             start_session(user["id"])
             flash("Giriş yapıldı.", "success")
             return redirect(next_url if is_safe_next(next_url) else dashboard_url(user))
-    return render_template("login.html", email=email, error=error, next_url=next_url), (401 if error else 200)
+    return render_template("login.html", email=email, error=error, next_url=next_url,
+                           show_demo=local_demo_enabled()), (401 if error else 200)
 
 
 @bp.route("/logout", methods=["POST"])

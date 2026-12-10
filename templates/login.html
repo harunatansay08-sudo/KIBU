@@ -7,6 +7,16 @@
     <div class="eyebrow">HOŞ GELDİN</div>
     <h1 class="page-title">KİBU hesabına giriş yap</h1>
     <p class="subtitle">Başvurularını, ilanlarını ve mesajlarını kaldığın yerden takip et.</p>
+    {% if show_demo %}
+    <form class="panel" method="post" action="{{ url_for('auth.demo_login') }}">
+      {{ ui.csrf() }}
+      <p>Hazır ilan ve başvuruyla demoyu aç.</p>
+      <div class="actions">
+        <button class="btn secondary" name="role" value="seeker" type="submit">Demo aday olarak gir</button>
+        <button class="btn secondary" name="role" value="employer" type="submit">Demo işveren olarak gir</button>
+      </div>
+    </form>
+    {% endif %}
     {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
     <form method="post" action="{{ url_for('auth.login') }}" data-validate novalidate>
       {{ ui.csrf() }}
